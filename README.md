@@ -39,16 +39,16 @@ This loads `.zshrc`, which adds `~/.local/bin` to `PATH` so you can run `chezmoi
 exec zsh
 ```
 
-(Optional) Install development tools and packages via the bootstrap scripts.
-On Linux and WSL, the installer also sets the time zone to `Asia/Tokyo` by default.
-To use a different time zone, set `DOTFILES_TIMEZONE` as shown in [Package Setup Scripts](#package-setup-scripts).
+Optionally, run the full installer to install packages and apply the settings for your OS.
+
+- **macOS** installs the Command Line Tools and Rosetta 2 if needed, accepting the Rosetta license during installation. It also sets dark mode, enables automatic software updates, changes Finder and screenshot preferences, and restarts the Dock, Finder, and SystemUIServer.
+- **Ubuntu and WSL** set zsh as your login shell and set the system time zone to `Asia/Tokyo` by default when the system supports the change. To choose another zone, set `DOTFILES_TIMEZONE` as shown in [Package Setup Scripts](#package-setup-scripts).
+- **WSL with apt** also installs Japanese language packages and sets the default locale to `ja_JP.UTF-8` for subsequent logins.
+- **Termux** requests shared-storage access if `~/storage` is missing, installs packages with `pkg`, and sets zsh as your login shell.
 
 ```shell
 bash "$(chezmoi source-path)/install/run.sh" --target auto
 ```
-
-On Linux and WSL, this also sets zsh as your login shell.
-Close and reopen your terminal afterward for the change to take effect.
 
 Set your Git identity in `~/.gitconfig.local`.
 It is included at the end of `~/.gitconfig` and is not managed by this repository:
@@ -88,21 +88,7 @@ chezmoi re-add ~/.config/karabiner/karabiner.json
 
 ## age Encryption Setup
 
-age encryption can be configured when needed, but is not used yet.
-No encrypted files are tracked yet.
-
-1. Generate an age key pair:
-
-```shell
-chezmoi age keygen
-```
-
-2. Set your recipient in `~/.config/chezmoi/chezmoi.toml`:
-
-```toml
-[age]
-recipient = "age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-```
+This repository currently tracks no encrypted files. If you want to encrypt a file, follow the [chezmoi age setup guide](https://www.chezmoi.io/user-guide/encryption/age/).
 
 ## Package Setup Scripts
 
@@ -110,16 +96,19 @@ Dotfile deployment is handled by chezmoi.
 Package and OS provisioning scripts remain under `install/*.sh` and `functions/*.sh`.
 Use `install/run.sh` as the stable entrypoint.
 
+To see which OS the installer detects, run it in check mode. It loads the helpers and checks that the target script exists. It skips installation and does not validate package availability or the step names passed to `--only`.
+
 ```shell
 bash "$(chezmoi source-path)/install/run.sh" --mode check
-bash "$(chezmoi source-path)/install/run.sh" --target auto
 ```
 
-Run only selected steps when needed:
+With `--only`, the installer skips the OS-specific script and runs the selected helpers in the order listed. For example, the following command installs zsh if needed and makes it your login shell.
 
 ```shell
-bash "$(chezmoi source-path)/install/run.sh" --target auto --only zsh,brew,bundle
+bash "$(chezmoi source-path)/install/run.sh" --only zsh
 ```
+
+The `brew` and `bundle` helpers are intended for macOS, Ubuntu, and WSL. The full Termux installer uses `pkg`.
 
 Environment variables:
 
